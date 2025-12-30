@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate New Year Countdown</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a0b2e 0%, #000000 100%);
+            color: #ffffff;
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Stars Background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 3px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 3px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            animation: starMove 200s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes starMove {
+            from { transform: translateY(0); }
+            to { transform: translateY(-2000px); }
+        }
+
+        /* Container */
+        .container {
+            text-align: center;
+            z-index: 10;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 50px rgba(0,0,0,0.8), inset 0 0 20px rgba(255,255,255,0.05);
+            max-width: 95%;
+            width: 900px;
+        }
+
+        /* Country Selector */
+        .controls {
+            margin-bottom: 30px;
+            position: relative;
+            display: inline-block;
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: 0.3s;
+            text-align: center;
+            min-width: 280px;
+            max-width: 100%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        select:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: #00d2ff;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,210,255,0.2);
+        }
+        
+        select option {
+            background: #1a0b2e;
+            color: white;
+        }
+
+        /* Time Display */
+        .current-info {
+            margin-bottom: 40px;
+        }
+        .current-info h2 {
+            font-size: 1.5rem;
+            color: #00d2ff;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+        }
+        .current-info .real-time {
+            font-size: 3rem;
+            font-weight: 300;
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Countdown Box */
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 25px;
+            border-radius: 20px;
+            min-width: 140px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+        }
+        
+        .time-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,210,255,0.1);
+        }
+
+        .number {
+            font-size: 5.5rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1;
+            text-shadow: 0 0 25px rgba(255, 255, 255, 0.6);
+            position: relative;
+        }
+        
+        /* Animation for number change */
+        .number.animate-pop {
+            animation: popNumber 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popNumber {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 10px;
+            color: #aaa;
+            font-weight: 600;
+        }
+
+        /* New Year Message (Hidden by default) */
+        .new-year-message {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .new-year-message h1 {
+            font-size: 6rem;
+            line-height: 1;
+            text-shadow: 
+                0 0 10px #ff0055,
+                0 0 20px #ff0055,
+                0 0 40px #ff0055;
+            animation: bounceIn 1.5s ease-out;
+        }
+
+        .year-display {
+            font-size: 10rem;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 
+                0 0 10px #ffd700,
+                0 0 30px #ffd700;
+            animation: popIn 2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Canvas for Fireworks */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Behind text but above background */
+            pointer-events: none;
+        }
+
+        /* Animations */
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes popIn {
+            0% { transform: translateY(100px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container { padding: 30px 20px; width: 95%; }
+            .number { font-size: 3.5rem; }
+            .time-box { min-width: 100px; padding: 15px; flex: 1 1 40%; }
+            .current-info .real-time { font-size: 2.2rem; }
+            .new-year-message h1 { font-size: 3.5rem; }
+            .year-display { font-size: 6rem; }
+            select { width: 100%; min-width: 0; padding: 12px 20px; font-size: 1rem; }
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 20px 15px; }
+            .number { font-size: 2.5rem; }
+            .time-box { min-width: 70px; padding: 10px; flex: 1 1 40%; }
+            .label { font-size: 0.8rem; }
+            .current-info h2 { font-size: 1.2rem; }
+            .current-info .real-time { font-size: 1.8rem; }
+            .new-year-message h1 { font-size: 2.5rem; }
+            .year-display { font-size: 4rem; }
+            .countdown { gap: 15px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div class="container">
+        <div class="controls">
+            <select id="country-select">
+                <option value="Asia/Manila" selected>Philippines 🇵🇭</option>
+                <option value="Asia/Tokyo">Japan 🇯🇵</option>
+                <option value="Asia/Seoul">South Korea 🇰🇷</option>
+                <option value="Asia/Shanghai">China (Beijing) 🇨🇳</option>
+                <option value="Asia/Kolkata">India (New Delhi) 🇮🇳</option>
+                <option value="Asia/Dubai">UAE (Dubai) 🇦🇪</option>
+                <option value="Europe/Moscow">Russia (Moscow) 🇷🇺</option>
+                <option value="Europe/Berlin">Germany (Berlin) 🇩🇪</option>
+                <option value="Europe/London">UK (London) 🇬🇧</option>
+                <option value="Europe/Paris">France (Paris) 🇫🇷</option>
+                <option value="America/New_York">USA (New York) 🇺🇸</option>
+                <option value="America/Los_Angeles">USA (California) 🇺🇸</option>
+                <option value="America/Sao_Paulo">Brazil (Rio) 🇧🇷</option>
+                <option value="America/Toronto">Canada (Toronto) 🇨🇦</option>
+                <option value="Australia/Sydney">Australia (Sydney) 🇦🇺</option>
+            </select>
+        </div>
+
+        <div class="current-info">
+            <h2 id="location-title">Philippines Time</h2>
+            <div class="real-time" id="clock">00:00:00</div>
+            <div id="date-display" style="font-size: 0.9rem; color: #aaa; margin-top:5px;">Loading Date...</div>
+        </div>
+
+        <div class="countdown" id="countdown-ui">
+            <div class="time-box">
+                <div class="number" id="days">00</div>
+                <div class="label">Days</div>
+            </div>
+            <div class="time-box">
+                <div class="number" id="hours">00</div>
+                <div class="label">Hours</div>
+            </div>
+            <div class="time-box">
+                <div class="number" id="minutes">00</div>
+                <div class="label">Minutes</div>
+            </div>
+            <div class="time-box">
+                <div class="number" id="seconds">00</div>
+                <div class="label">Seconds</div>
+            </div>
+        </div>
+
+        <div class="new-year-message" id="message-ui">
+            <h1>WELCOME</h1>
+            <div class="year-display" id="new-year-text">2026</div>
+            <p style="margin-top: 10px; font-size: 1.2rem;">HAPPY NEW YEAR!</p>
+        </div>
+    </div>
+
+    <script>
+        const select = document.getElementById('country-select');
+        const clockEl = document.getElementById('clock');
+        const dateEl = document.getElementById('date-display');
+        const locationTitle = document.getElementById('location-title');
+        
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        
+        const countdownUI = document.getElementById('countdown-ui');
+        const messageUI = document.getElementById('message-ui');
+        const newYearText = document.getElementById('new-year-text');
+
+        let currentZone = 'Asia/Manila'; // Default Philippines
+        let fireworksActive = false;
+
+        // --- FIREWORKS LOGIC ---
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                // Random velocity explosion
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                this.velocity = {
+                    x: Math.cos(angle) * speed,
+                    y: Math.sin(angle) * speed
+                };
+                this.alpha = 1;
+                this.friction = 0.96;
+                this.gravity = 0.05;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            update() {
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.01; // Fade out
+            }
+        }
+
+        function createFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height / 2);
+            const colors = ['#ff0055', '#00d2ff', '#ffd700', '#00ff00', '#ffffff'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function animateFireworks() {
+            if (!fireworksActive) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                return;
+            }
+            
+            requestAnimationFrame(animateFireworks);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; // Trail effect
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((particle, index) => {
+                if (particle.alpha > 0) {
+                    particle.update();
+                    particle.draw();
+                } else {
+                    particles.splice(index, 1);
+                }
+            });
+
+            // Randomly launch fireworks
+            if (Math.random() < 0.05) { 
+                createFirework();
+            }
+        }
+
+        // --- TIME & COUNTDOWN LOGIC ---
+
+        function updateNumber(element, value) {
+            // Only animate if value changes
+            if (element.textContent !== value.toString()) {
+                element.classList.remove('animate-pop');
+                void element.offsetWidth; // Trigger reflow
+                element.textContent = value;
+                element.classList.add('animate-pop');
+            }
+        }
+
+        function updateTime() {
+            // 1. Get Current Time in Selected Zone
+            const now = new Date();
+            const options = { timeZone: currentZone, hour12: false, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' };
+            const formatter = new Intl.DateTimeFormat('en-US', options);
+            const parts = formatter.formatToParts(now);
+            
+            // Extract parts manually to build a Date object for calculation
+            const getDatePart = (type) => parts.find(p => p.type === type).value;
+            
+            const year = parseInt(getDatePart('year'));
+            const month = parseInt(getDatePart('month')) - 1; // JS months are 0-11
+            const day = parseInt(getDatePart('day'));
+            const hour = parseInt(getDatePart('hour'));
+            const minute = parseInt(getDatePart('minute'));
+            const second = parseInt(getDatePart('second'));
+
+            // "Current Time" relative to the Zone
+            const zoneNow = new Date(year, month, day, hour, minute, second);
+
+            // Display Real Time Clock
+            clockEl.textContent = zoneNow.toLocaleTimeString('en-US', { hour12: true });
+            dateEl.textContent = zoneNow.toDateString();
+
+            // 2. Set Target: Next January 1st
+            let targetYear = year + 1;
+            
+            // Logic: If it is currently Jan 1, check if we are past midnight?
+            // Actually, simplified: Target is always Jan 1 of next year, 
+            // UNLESS it is Jan 1 00:00:00 right now.
+            
+            const nextNewYear = new Date(targetYear, 0, 1, 0, 0, 0);
+            
+            // Difference in milliseconds
+            const diff = nextNewYear - zoneNow;
+
+            // CHECK IF NEW YEAR HAS ARRIVED (Celebrate all day Jan 1)
+            // If month is Jan (0) and Day is 1
+            if (month === 0 && day === 1) {
+                showCelebration(year);
+            } else {
+                showCountdown();
+                
+                // Calculate Days, Hours, Mins, Secs
+                const d = Math.floor(diff / 1000 / 60 / 60 / 24);
+                const h = Math.floor((diff / 1000 / 60 / 60) % 24);
+                const m = Math.floor((diff / 1000 / 60) % 60);
+                const s = Math.floor((diff / 1000) % 60);
+
+                updateNumber(daysEl, d < 10 ? '0' + d : d);
+                updateNumber(hoursEl, h < 10 ? '0' + h : h);
+                updateNumber(minutesEl, m < 10 ? '0' + m : m);
+                updateNumber(secondsEl, s < 10 ? '0' + s : s);
+            }
+        }
+
+        function showCelebration(year) {
+            countdownUI.style.display = 'none';
+            messageUI.style.display = 'flex';
+            newYearText.textContent = year;
+            
+            if (!fireworksActive) {
+                fireworksActive = true;
+                animateFireworks();
+            }
+        }
+
+        function showCountdown() {
+            countdownUI.style.display = 'flex';
+            messageUI.style.display = 'none';
+            fireworksActive = false; // Stop fireworks if user changes country back to non-newyear
+        }
+
+        // --- EVENT LISTENERS ---
+
+        select.addEventListener('change', (e) => {
+            currentZone = e.target.value;
+            // Update Text
+            const countryName = e.target.options[e.target.selectedIndex].text;
+            locationTitle.textContent = countryName.split(' ')[0] + " Time";
+            
+            // Quick update to avoid lag
+            updateTime();
+        });
+
+        // Initialize
+        setInterval(updateTime, 1000);
+        updateTime();
+
+    </script>
+</body>
+</html>
